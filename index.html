@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - FICDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { color: var(--texto-secundario); font-size: 0.9rem; line-height: 1.5; }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 30px; }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 - Todos en la misma carpeta -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo El Estudio Jurídico Rol del Auxiliar</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Conceptos clave de usucapión: definición, origen del término, bienes alcanzados, fundamentos sociales, requisitos básicos, efectos jurídicos y relevancia dentro del derecho de propiedad.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Profundización en el carácter excepcional de la usucapión, carga de la prueba, requisitos de posesión e individualización del inmueble, función social y seguridad jurídica.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Casos prácticos sobre ocupación prolongada, falta de prueba, inmuebles abandonados, función social, criterio restrictivo del juez, riesgos para terceros y necesidad de identificación precisa del bien.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Aplicación práctica de los requisitos de posesión, análisis previo a demandar, pruebas de actos posesorios, riesgos procesales, rol del juez, efectos de la sentencia y repaso integral del instituto.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            [clickSoundEl, successSoundEl, hoverSoundEl].forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase();
+        }
+
+        // ===== ACTIVIDADES: MÓDULO – USUCAPIÓN (según manual) ===
+const modules = {
+
+  // ===================== SÍNTESIS =====================
+  sintesis: [
+    {
+      type: 'text',
+      badge: 'Concepto',
+      title: 'Definición de usucapión',
+      instruction: 'Con tus palabras: ¿qué es la usucapión en el ámbito jurídico?',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        let c = 0;
+        if (v.includes('propiedad')) c++;
+        if (v.includes('tiempo') || v.includes('años')) c++;
+        if (v.includes('posesion') || v.includes('posesión')) c++;
+        if (v.includes('sentencia') || v.includes('judicial') || v.includes('juez')) c++;
+        return c >= 3;
+      },
+      tutor: 'Pensá en un modo de adquirir la propiedad de un inmueble por el paso del tiempo y la posesión continua, con declaración judicial.',
+      explanation: 'La usucapión es un modo de adquirir la propiedad de un bien inmueble mediante la posesión continua durante el tiempo que fija la ley, declarada por sentencia judicial.'
+    },
+    {
+      type: 'text',
+      badge: 'Etimología',
+      title: 'Origen del término usucapión',
+      instruction: 'Explicá brevemente el origen etimológico de la palabra usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          v.includes('latin') ||
+          v.includes('latín') ||
+          (v.includes('usus') && v.includes('capere')) ||
+          (v.includes('uso') && v.includes('adquir'))
+        );
+      },
+      tutor: 'Recordá que deriva de dos palabras latinas relacionadas con “uso” y “adquirir”.',
+      explanation: 'El término usucapión proviene del latín “usus” y “capere”, que remiten a la idea de adquirir un derecho mediante el uso prolongado.'
+    },
+    {
+      type: 'checklist',
+      badge: 'Rasgos',
+      title: 'Características generales',
+      instruction: 'Seleccioná características propias de la usucapión.',
+      items: [
+        { text: 'Permite adquirir la propiedad por el paso del tiempo', correct: true },
+        { text: 'Requiere sentencia judicial que la declare', correct: true },
+        { text: 'Se aplica automáticamente sin intervención de un juez', correct: false },
+        { text: 'Implica la pérdida del derecho de propiedad del titular anterior', correct: true }
+      ],
+      tutor: 'Pensá en tiempo, posesión y control judicial como elementos centrales.',
+      explanation: 'La usucapión es una forma legal de adquirir la propiedad inmueble por el tiempo y la posesión, con sentencia judicial y efectos sobre el propietario anterior.'
+    },
+    {
+      type: 'text',
+      badge: 'Objeto',
+      title: 'Bienes alcanzados',
+      instruction: 'Indicá a qué tipo de bienes se aplica la usucapión según el módulo.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return v.includes('inmueble') || v.includes('inmuebles');
+      },
+      tutor: 'Pensá en bienes raíces, no en cualquier tipo de bien.',
+      explanation: 'En el módulo se trabaja la usucapión aplicada a bienes inmuebles, permitiendo adquirir su dominio por posesión prolongada. '
+    },
+    {
+      type: 'blanks',
+      badge: 'Definición',
+      title: 'Frase definitoria',
+      instruction: 'Completá: la usucapión permite adquirir la ______ de un inmueble por el paso del ______, mediante una ______ judicial.',
+      blanks: ['propiedad', 'tiempo', 'sentencia'],
+      tutor: 'Recordá: resultado, elemento temporal y decisión del juez.',
+      explanation: 'La fórmula resume que la usucapión adquiere propiedad por tiempo de posesión, con sentencia judicial que la reconoce.'
+    },
+    {
+      type: 'text',
+      badge: 'Fundamento',
+      title: 'Fundamento general',
+      instruction: 'Explicá por qué existe la institución de la usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        let c = 0;
+        if (v.includes('utilidad') || v.includes('funcion social') || v.includes('función social')) c++;
+        if (v.includes('inmueble') || v.includes('bienes')) c++;
+        if (v.includes('abandon') || v.includes('abandono')) c++;
+        if (v.includes('trabaja') || v.includes('productiv') || v.includes('aprovecha')) c++;
+        return c >= 2;
+      },
+      tutor: 'Pensá en dar un uso social y productivo a inmuebles que el dueño abandona.',
+      explanation: 'La usucapión existe para dar utilidad social a inmuebles abandonados, protegiendo a quien los usa productivamente de forma continua.'
+    },
+    {
+      type: 'checklist',
+      badge: 'Fundamentos',
+      title: 'Fundamento social',
+      instruction: 'Seleccioná fundamentos sociales de la usucapión.',
+      items: [
+        { text: 'Aprovechamiento económico del inmueble', correct: true },
+        { text: 'Regularizar situaciones de hecho prolongadas', correct: true },
+        { text: 'Sancionar penalmente al propietario ausente', correct: false },
+        { text: 'Estimular el trabajo y uso productivo', correct: true }
+      ],
+      tutor: 'Fijate en los efectos económicos y de ordenamiento social, no en castigos penales.',
+      explanation: 'La usucapión busca estimular el uso productivo, ordenar situaciones irregulares y asegurar el aprovechamiento social de los inmuebles.'
+    },
+    {
+      type: 'text',
+      badge: 'Efectos',
+      title: 'Efectos sobre el antiguo dueño',
+      instruction: '¿Qué efecto produce la usucapión sobre el propietario anterior del inmueble?',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('pierde') || v.includes('pérdida') || v.includes('extinc') || v.includes('extinción')) &&
+          (v.includes('propiedad') || v.includes('derecho'))
+        );
+      },
+      tutor: 'Pensá en quién deja de ser dueño después de la sentencia.',
+      explanation: 'La usucapión produce la pérdida del derecho de propiedad del titular anterior sobre el inmueble usucapido.'
+    },
+    {
+      type: 'traffic',
+      badge: 'Básicos',
+      title: 'Conceptos básicos de usucapión',
+      instruction: 'Indicá si las afirmaciones son correctas (verde) o incorrectas (rojo).',
+      items: [
+        { text: 'La usucapión es una forma de adquirir la propiedad', color: 'green' },
+        { text: 'Se aplica automáticamente sin intervención judicial', color: 'red' },
+        { text: 'El paso del tiempo es un elemento esencial en la usucapión', color: 'green' }
+      ],
+      tutor: 'Recordá que el tiempo no actúa solo, también importa la posesión y la sentencia.',
+      explanation: 'La usucapión exige tiempo y posesión calificada, y solo se consolida mediante sentencia judicial.'
+    },
+    {
+      type: 'text',
+      badge: 'Importancia',
+      title: 'Importancia jurídica',
+      instruction: 'Explicá por qué la usucapión es relevante dentro del derecho de propiedad.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('orden') || v.includes('equilibrio') || v.includes('equilibrar')) &&
+          (v.includes('propiedad') || v.includes('dominio')) &&
+          (v.includes('interes social') || v.includes('interés social') || v.includes('funcion social') || v.includes('función social'))
+        );
+      },
+      tutor: 'Pensá en el equilibrio entre derecho individual de propiedad e interés social de uso efectivo. ',
+      explanation: 'La usucapión equilibra el derecho de propiedad con el interés social, ordenando situaciones de hecho y promoviendo el uso efectivo de los bienes.'
+    }
+  ],
+
+  // ===================== ANÁLISIS =====================
+  analisis: [
+    {
+      type: 'text',
+      badge: 'Excepcional',
+      title: 'Carácter excepcional',
+      instruction: 'Analizá por qué la usucapión se considera un medio excepcional de adquirir la propiedad.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('excepc') || v.includes('excepcional')) &&
+          (v.includes('propiedad') || v.includes('dominio')) &&
+          (v.includes('perdida') || v.includes('pérdida') || v.includes('privar') || v.includes('despojo'))
+        );
+      },
+      tutor: 'Pensá en que se trata de quitar la propiedad a quien figura como titular, bajo condiciones estrictas.',
+      explanation: 'La usucapión es excepcional porque implica privar a otro de su derecho de propiedad y solo procede ante el cumplimiento estricto de requisitos legales y probatorios.'
+    },
+    {
+      type: 'text',
+      badge: 'Prueba',
+      title: 'Carga de la prueba',
+      instruction: '¿Sobre quién recae la carga de la prueba en un juicio de usucapión y qué debe demostrar?',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('actor') || v.includes('demandante') || v.includes('quien inicia')) &&
+          (v.includes('prueba') || v.includes('probar')) &&
+          (v.includes('posesion') || v.includes('posesión')) &&
+          (v.includes('tiempo') || v.includes('años'))
+        );
+      },
+      tutor: 'Pensá en la parte que inicia la acción y en los hechos que debe acreditar.',
+      explanation: 'La carga de la prueba recae sobre quien inicia la acción de usucapión, debiendo demostrar posesión calificada, tiempo legal y demás requisitos.'
+    },
+    {
+      type: 'checklist',
+      badge: 'Exigencias',
+      title: 'Exigencias probatorias',
+      instruction: 'Seleccioná exigencias probatorias típicas de la usucapión.',
+      items: [
+        { text: 'Posesión continua durante el plazo legal', correct: true },
+        { text: 'Correcta identificación del inmueble', correct: true },
+        { text: 'Simple ocupación ocasional del inmueble', correct: false },
+        { text: 'Prueba rigurosa y completa de los hechos', correct: true }
+      ],
+      tutor: 'Pensá en lo que el juez debe ver claramente antes de admitir la usucapión.',
+      explanation: 'La usucapión exige acreditar posesión continua, identificación precisa del inmueble y una prueba rigurosa de todos los requisitos.'
+    },
+    {
+      type: 'text',
+      badge: 'Posesión',
+      title: 'Posesión como pilar',
+      instruction: 'Explicá por qué la posesión es el pilar fundamental de la usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('posesion') || v.includes('posesión')) &&
+          (v.includes('base') || v.includes('fundamento') || v.includes('pilar')) &&
+          (v.includes('tiempo') || v.includes('plazo') || v.includes('prescripcion') || v.includes('prescripción'))
+        );
+      },
+      tutor: 'Pensá que sin posesión no hay base para contar el tiempo que permite usucapir.',
+      explanation: 'La posesión es el hecho base sobre el que se computa el tiempo necesario para adquirir la propiedad por usucapión.'
+    },
+    {
+      type: 'blanks',
+      badge: 'Requisitos',
+      title: 'Requisitos de posesión e inmueble',
+      instruction: 'Completá: la posesión debe ser ______, pacífica e inequívoca. La correcta ______ del inmueble es un requisito esencial.',
+      blanks: ['continua', 'individualización'],
+      tutor: 'Fijate cómo debe ejercerse la posesión y cómo se debe identificar el bien.',
+      explanation: 'La usucapión requiere posesión continua, pacífica e inequívoca y la individualización exacta del inmueble.'
+    },
+    {
+      type: 'text',
+      badge: 'Interés social',
+      title: 'Interés social y usucapión',
+      instruction: 'Analizá cómo se relaciona la usucapión con el interés social.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('interes social') || v.includes('interés social') || v.includes('funcion social') || v.includes('función social')) &&
+          (v.includes('produccion') || v.includes('producción') || v.includes('productivo') || v.includes('aprovechamiento') || v.includes('utilidad')) &&
+          (v.includes('inmueble') || v.includes('bienes'))
+        );
+      },
+      tutor: 'Pensá en inmuebles abandonados que pasan a cumplir una función económica y social.',
+      explanation: 'La usucapión cumple una función social al permitir que inmuebles abandonados se incorporen a la producción y se regularicen situaciones de hecho.'
+    },
+    {
+      type: 'checklist',
+      badge: 'Fundamento social',
+      title: 'Fundamentos sociales',
+      instruction: 'Seleccioná fundamentos sociales señalados en el módulo.',
+      items: [
+        { text: 'Estimular la producción y el trabajo', correct: true },
+        { text: 'Regularizar situaciones de ocupación prolongada', correct: true },
+        { text: 'Proteger la inactividad del propietario ausente', correct: false },
+        { text: 'Ordenar el uso de los inmuebles', correct: true }
+      ],
+      tutor: 'Repasá qué beneficios colectivos menciona el material.',
+      explanation: 'La usucapión ordena el uso del suelo, estimula la producción y regulariza ocupaciones prolongadas en beneficio de la comunidad.'
+    },
+    {
+      type: 'text',
+      badge: 'Seguridad',
+      title: 'Seguridad jurídica',
+      instruction: 'Explicá qué riesgo jurídico se busca evitar con la exigencia estricta de prueba en usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('seguridad jurid') || v.includes('seguridad juríd') || v.includes('seguridad legal')) &&
+          (v.includes('terceros') || v.includes('perjuicio') || v.includes('perjuicios') || v.includes('afectar derechos'))
+        );
+      },
+      tutor: 'Pensá en evitar que se perjudiquen terceros o se altere el orden registral sin fundamento sólido.',
+      explanation: 'La exigencia probatoria rigurosa evita perjuicios a terceros y protege la seguridad jurídica en la adquisición del dominio por usucapión. '
+    },
+    {
+      type: 'traffic',
+      badge: 'Crítico',
+      title: 'Análisis crítico de requisitos',
+      instruction: 'Marcá en verde las afirmaciones correctas sobre el análisis crítico de la usucapión.',
+      items: [
+        { text: 'La usucapión es un medio excepcional de adquirir la propiedad', color: 'green' },
+        { text: 'La simple ocupación del inmueble basta para usucapir', color: 'red' },
+        { text: 'La prueba debe ser rigurosa y completa', color: 'green' }
+      ],
+      tutor: 'No confundas ocupación con posesión calificada ni “uso” con derecho.',
+      explanation: 'La usucapión exige algo más que ocupar: requiere posesión calificada y prueba estricta, por ser un instituto excepcional. '
+    },
+    {
+      type: 'text',
+      badge: 'Restrictivo',
+      title: 'Criterio restrictivo',
+      instruction: 'Reflexioná por qué los jueces aplican un criterio restrictivo al decidir juicios de usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('criterio') && v.includes('restrict')) &&
+          (v.includes('propiedad') || v.includes('dominio')) &&
+          (v.includes('perdida') || v.includes('pérdida') || v.includes('privar')) &&
+          (v.includes('requisitos') || v.includes('estricto') || v.includes('estricta'))
+        );
+      },
+      tutor: 'Pensá en la gravedad de quitar el dominio a alguien si no se prueban bien los hechos.',
+      explanation: 'El criterio restrictivo se justifica porque la usucapión priva de propiedad a otro, por lo que solo se admite ante pruebas claras y cumplimiento exacto de la ley.'
+    }
+  ],
+
+  // ===================== ESCENARIOS =====================
+  escenarios: [
+    {
+      type: 'text',
+      badge: 'Posesión prolongada',
+      title: 'Ocupación de muchos años',
+      instruction: 'Describí un caso en el que una persona ocupa un inmueble durante varios años y analizá si podría usucapirlo.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('posesion') || v.includes('posesión') || v.includes('ocupa') || v.includes('ocupacion') || v.includes('ocupación')) &&
+          (v.includes('años') || v.includes('tiempo') || v.includes('prolongad')) &&
+          (v.includes('publica') || v.includes('pública') || v.includes('pacific') || v.includes('continu') || v.includes('ininterrumpida')) &&
+          (v.includes('requisitos') || v.includes('no alcanza') || v.includes('cumple') || v.includes('no cumple'))
+        );
+      },
+      tutor: 'Mencioná continuidad, publicidad y paz de la posesión, y si se alcanzó el plazo legal. ',
+      explanation: 'La ocupación prolongada solo conduce a usucapión si reúne las notas de posesión pública, pacífica, continua e inequívoca por el tiempo legal y se prueba adecuadamente. '
+    },
+    {
+      type: 'traffic',
+      badge: 'Ocupación',
+      title: 'Ocupación y posesión',
+      instruction: 'Indicá si las afirmaciones son correctas (verde) o incorrectas (rojo).',
+      items: [
+        { text: 'Cualquier ocupación prolongada permite usucapir', color: 'red' },
+        { text: 'Para usucapir es necesario cumplir requisitos legales y probatorios', color: 'green' },
+        { text: 'El paso del tiempo por sí solo genera derecho de propiedad', color: 'red' }
+      ],
+      tutor: 'Diferenciá entre “estar” en el inmueble y poseerlo con ánimo de dueño.',
+      explanation: 'No toda ocupación es posesión calificada: la usucapión requiere cumplir requisitos legales y probarlos en juicio.'
+    },
+    {
+      type: 'text',
+      badge: 'Falta de prueba',
+      title: 'Demanda sin pruebas suficientes',
+      instruction: 'Explicá qué ocurre si en un juicio de usucapión la persona no logra probar su posesión y los requisitos exigidos.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('rechazo') || v.includes('rechazada') || v.includes('no prospera')) &&
+          (v.includes('demanda') || v.includes('accion') || v.includes('acción')) &&
+          (v.includes('prueba') || v.includes('no probar') || v.includes('insuficiente'))
+        );
+      },
+      tutor: 'Pensá en la consecuencia procesal cuando falla la prueba.',
+      explanation: 'Si no se acredita la posesión y los demás requisitos, la demanda de usucapión debe rechazarse por falta de prueba suficiente.'
+    },
+    {
+      type: 'checklist',
+      badge: 'Juicio',
+      title: 'Requisitos en juicio',
+      instruction: 'Seleccioná los requisitos que deben probarse en un juicio de usucapión.',
+      items: [
+        { text: 'Posesión continua durante el plazo legal', correct: true },
+        { text: 'Correcta individualización del inmueble', correct: true },
+        { text: 'Mera permanencia ocasional en el lugar', correct: false },
+        { text: 'Cumplimiento del tiempo exigido por la ley', correct: true }
+      ],
+      tutor: 'Pensá qué puntos verificará el juez antes de dictar sentencia. ',
+      explanation: 'El éxito de la usucapión depende de probar claramente posesión calificada, tiempo cumplido y correcta individualización del inmueble.'
+    },
+    {
+      type: 'text',
+      badge: 'Abandono',
+      title: 'Inmueble abandonado',
+      instruction: 'Describí cómo influye el abandono de un inmueble por su dueño en la posibilidad de usucapirlo.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('abandono') || v.includes('abandonado')) &&
+          (v.includes('funcion social') || v.includes('función social') || v.includes('utilidad') || v.includes('productivo') || v.includes('aprovechamiento'))
+        );
+      },
+      tutor: 'Relacioná abandono con función social y posibilidad de que otro adquiera el dominio.',
+      explanation: 'El abandono favorece la función social de la usucapión, permitiendo que quien usa productivamente el inmueble pueda llegar a adquirirlo si cumple la ley.'
+    },
+    {
+      type: 'traffic',
+      badge: 'Interés social',
+      title: 'Función social en escenarios',
+      instruction: 'Indicá si las afirmaciones son correctas (verde) o incorrectas (rojo).',
+      items: [
+        { text: 'La usucapión protege el uso productivo del inmueble', color: 'green' },
+        { text: 'El propietario que abandona el bien mantiene siempre plena protección frente a todo reclamo', color: 'red' },
+        { text: 'La usucapión responde también a un interés social', color: 'green' }
+      ],
+      tutor: 'Pensá en la responsabilidad que implica la propiedad.',
+      explanation: 'La usucapión equilibra el derecho individual con la responsabilidad social de dar uso a los inmuebles. '
+    },
+    {
+      type: 'text',
+      badge: 'Juez',
+      title: 'Criterio judicial restrictivo',
+      instruction: 'En un caso concreto, explicá por qué el juez debe aplicar un criterio restrictivo al analizar una usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('juez') || v.includes('magistrado')) &&
+          (v.includes('criterio') && v.includes('restrict')) &&
+          (v.includes('propiedad') || v.includes('dominio')) &&
+          (v.includes('certeza') || v.includes('seguridad') || v.includes('prueba'))
+        );
+      },
+      tutor: 'Pensá en la necesidad de máxima certeza antes de quitar el derecho a alguien.',
+      explanation: 'El juez usa un criterio restrictivo porque la usucapión implica desplazar la propiedad y requiere seguridad jurídica basada en pruebas sólidas.'
+    },
+    {
+      type: 'checklist',
+      badge: 'Riesgos',
+      title: 'Consecuencias de mala acreditación',
+      instruction: 'Seleccioná consecuencias posibles de una usucapión mal acreditada.',
+      items: [
+        { text: 'Rechazo de la demanda', correct: true },
+        { text: 'Inseguridad jurídica en el tráfico de inmuebles', correct: true },
+        { text: 'Adquisición automática del dominio sin problemas', correct: false },
+        { text: 'Perjuicio a terceros de buena fe', correct: true }
+      ],
+      tutor: 'Pensá tanto en el caso concreto como en el sistema registral.',
+      explanation: 'Una usucapión mal probada puede terminar con rechazo de la demanda o, si se admite, generar inseguridad jurídica y perjuicios a terceros. '
+    },
+    {
+      type: 'text',
+      badge: 'Individualización',
+      title: 'Identificación del inmueble',
+      instruction: 'Explicá por qué la correcta individualización del inmueble es clave en cualquier escenario de usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('individualiz') || v.includes('identific')) &&
+          (v.includes('inmueble') || v.includes('bien')) &&
+          (v.includes('terceros') || v.includes('conflicto') || v.includes('conflictos') || v.includes('perjuicio'))
+        );
+      },
+      tutor: 'Pensá en evitar conflictos con colindantes y otros titulares.',
+      explanation: 'La identificación precisa del inmueble evita conflictos y perjuicios a terceros, determinando claramente qué bien se usucape.'
+    },
+    {
+      type: 'traffic',
+      badge: 'Evaluación',
+      title: 'Evaluación integral de un caso',
+      instruction: 'Marcá en verde las afirmaciones correctas sobre la evaluación integral de un caso de usucapión.',
+      items: [
+        { text: 'La usucapión debe probarse con rigor', color: 'green' },
+        { text: 'El abandono del inmueble elimina automáticamente todos los demás requisitos', color: 'red' },
+        { text: 'La seguridad jurídica es un valor central a proteger', color: 'green' }
+      ],
+      tutor: 'Pensá en el equilibrio entre interés social y seguridad del sistema jurídico.',
+      explanation: 'El análisis integral exige rigor probatorio y respeto por la seguridad jurídica, más allá del mero abandono del bien.'
+    }
+  ],
+
+  // ===================== PRÁCTICA =====================
+  practica: [
+    {
+      type: 'checklist',
+      badge: 'Posesión calificada',
+      title: 'Requisitos prácticos de posesión',
+      instruction: 'Seleccioná requisitos que debe reunir la posesión para ser apta para usucapir.',
+      items: [
+        { text: 'Posesión pública', correct: true },
+        { text: 'Posesión pacífica', correct: true },
+        { text: 'Uso ocasional y esporádico del inmueble', correct: false },
+        { text: 'Posesión ininterrumpida durante el plazo legal', correct: true }
+      ],
+      tutor: 'Repasá cómo describe el módulo la posesión apta para prescribir.',
+      explanation: 'La posesión debe ser pública, pacífica e ininterrumpida para habilitar la usucapión.'
+    },
+    {
+      type: 'text',
+      badge: 'Antes de demandar',
+      title: 'Análisis previo a la acción',
+      instruction: 'Indicá qué debería analizar una persona antes de iniciar una acción de usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('requisitos') || v.includes('condiciones')) &&
+          (v.includes('posesion') || v.includes('posesión')) &&
+          (v.includes('tiempo') || v.includes('años')) &&
+          (v.includes('prueba') || v.includes('probar') || v.includes('documentos') || v.includes('testigos'))
+        );
+      },
+      tutor: 'Pensá si la posesión cumple las notas legales, el tiempo y si hay prueba suficiente.',
+      explanation: 'Antes de demandar, debe analizarse si la posesión está calificada, si se cumplió el plazo y si se cuenta con medios de prueba adecuados.'
+    },
+    {
+      type: 'blanks',
+      badge: 'Condiciones',
+      title: 'Condiciones de posesión',
+      instruction: 'Completá: para que proceda la usucapión, la posesión debe ser ______, ______ e ______. El tiempo de posesión debe cumplirse de manera ______.',
+      blanks: ['pública', 'pacífica', 'inequívoca', 'ininterrumpida'],
+      tutor: 'Tomá las cuatro notas básicas de la posesión que menciona el módulo.',
+      explanation: 'La posesión pública, pacífica, inequívoca e ininterrumpida es condición necesaria para adquirir por usucapión.'
+    },
+    {
+      type: 'traffic',
+      badge: 'Evaluar caso',
+      title: 'Evaluar un caso práctico',
+      instruction: 'Marcá en verde las afirmaciones correctas sobre requisitos en la práctica.',
+      items: [
+        { text: 'La posesión pública es un requisito para usucapir', color: 'green' },
+        { text: 'La usucapión se concede sin necesidad de prueba', color: 'red' },
+        { text: 'El tiempo exigido debe cumplirse sin interrupciones', color: 'green' }
+      ],
+      tutor: 'Pensá en qué se verifica antes de dictar sentencia.',
+      explanation: 'Sin posesión pública, prueba suficiente y tiempo ininterrumpido no prospera la usucapión.'
+    },
+    {
+      type: 'text',
+      badge: 'Rol del juez',
+      title: 'Rol del juez en la práctica',
+      instruction: 'Explicá cuál es el rol del juez en un proceso de usucapión.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('juez') || v.includes('magistrado')) &&
+          (v.includes('control') || v.includes('verifica') || v.includes('verificación') || v.includes('examinar')) &&
+          (v.includes('requisitos') || v.includes('prueba') || v.includes('posesion') || v.includes('posesión')) &&
+          (v.includes('sentencia') || v.includes('declar') || v.includes('dominio'))
+        );
+      },
+      tutor: 'Pensá en su función de control de legalidad y de declarar o no el dominio.',
+      explanation: 'El juez controla el cumplimiento de los requisitos legales y, si se prueban, declara la adquisición del dominio mediante sentencia.'
+    },
+    {
+      type: 'checklist',
+      badge: 'Prueba posesión',
+      title: 'Pruebas de posesión',
+      instruction: 'Seleccioná elementos que pueden servir para probar la posesión en la práctica.',
+      items: [
+        { text: 'Actos posesorios continuos (mejoras, pagos, cercos)', correct: true },
+        { text: 'Mera manifestación verbal sin respaldo', correct: false },
+        { text: 'Conductas propias de dueño (alquilar, explotar, mantener)', correct: true },
+        { text: 'Abandono total del inmueble', correct: false }
+      ],
+      tutor: 'Fijate que la posesión se prueba con hechos, no sólo con palabras.',
+      explanation: 'La posesión se acredita mediante actos objetivos y reiterados que revelan conducta de dueño.'
+    },
+    {
+      type: 'text',
+      badge: 'Riesgos',
+      title: 'Riesgos de demandar sin requisitos',
+      instruction: 'Describí qué riesgos existen al iniciar una acción de usucapión sin cumplir los requisitos legales.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('rechazo') || v.includes('rechazada') || v.includes('improcedente')) &&
+          (v.includes('demanda') || v.includes('accion') || v.includes('acción')) &&
+          (v.includes('costos') || v.includes('gastos') || v.includes('tiempo'))
+        );
+      },
+      tutor: 'Pensá en las consecuencias económicas y procesales para el actor.',
+      explanation: 'Iniciar una acción sin requisitos puede implicar rechazo de la demanda, costos procesales y pérdida de tiempo.'
+    },
+    {
+      type: 'traffic',
+      badge: 'Control',
+      title: 'Control del proceso',
+      instruction: 'Indicá si las afirmaciones son correctas (verde) o incorrectas (rojo).',
+      items: [
+        { text: 'La usucapión requiere control judicial', color: 'green' },
+        { text: 'La simple ocupación siempre genera derecho', color: 'red' },
+        { text: 'La seguridad jurídica es un objetivo del proceso', color: 'green' }
+      ],
+      tutor: 'Relacioná control judicial con protección de derechos y registros.',
+      explanation: 'El proceso de usucapión equilibra el interés social con la seguridad jurídica mediante control judicial.'
+    },
+    {
+      type: 'text',
+      badge: 'Sentencia',
+      title: 'Efecto de la sentencia',
+      instruction: 'Explicá qué efecto produce una sentencia favorable de usucapión sobre el inmueble.',
+      validation: (raw) => {
+        const v = normalizar(raw);
+        return (
+          (v.includes('adquisicion') || v.includes('adquisición') || v.includes('declara') || v.includes('declara la propiedad')) &&
+          (v.includes('dominio') || v.includes('propiedad')) &&
+          (v.includes('inscripcion') || v.includes('inscripción') || v.includes('registro') || v.includes('frente a terceros'))
+        );
+      },
+      tutor: 'Pensá en la declaración de dominio y su inscripción registral.',
+      explanation: 'La sentencia favorable declara la adquisición del dominio e habilita la inscripción registral con efectos frente a terceros.'
+    },
+    {
+      type: 'checklist',
+      badge: 'Repaso final',
+      title: 'Repaso integral',
+      instruction: 'Seleccioná afirmaciones globalmente correctas sobre la usucapión.',
+      items: [
+        { text: 'Es un medio excepcional de adquirir la propiedad', correct: true },
+        { text: 'No requiere control judicial', correct: false },
+        { text: 'Exige prueba rigurosa de la posesión y del tiempo', correct: true },
+        { text: 'Busca también proteger la seguridad jurídica', correct: true }
+      ],
+      tutor: 'Usá esta actividad como repaso general del módulo.',
+      explanation: 'La usucapión es un instituto excepcional, sujeto a control judicial y prueba estricta, que debe armonizar interés social y seguridad jurídica.'
+    }
+  ]
+};
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value);
+                    const ans = normalizar(inp.dataset.ans);
+                    if (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length))))) hits++;
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
